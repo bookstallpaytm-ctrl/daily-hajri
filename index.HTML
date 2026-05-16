@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="gu" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance "HARDI PATEL" V6.0.0 - Premium Dashboard Edition</title>
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400;500;700;900&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+    <style>
+        :root[data-theme="light"] {
+            --color-bg: #f1f5f9;
+            --color-surface: #ffffff;
+            --color-border: #e2e8f0;
+            --color-primary: #0f172a;
+            --color-accent: #0284c7;
+            --color-success: #10b981;
+            --color-danger: #ef4444;
+            --color-warning: #f59e0b;
+            --color-text-muted: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.05);
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-blur: blur(12px);
+        }
+        
+        :root[data-theme="dark"] {
+            --color-bg: #0b0f19;
+            --color-surface: #111827;
+            --color-border: #1f2937;
+            --color-primary: #f8fafc;
+            --color-accent: #38bdf8;
+            --color-success: #34d399;
+            --color-danger: #f87171;
+            --color-warning: #fbbf24;
+            --color-text-muted: #94a3b8;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            --glass-bg: rgba(17, 24, 39, 0.7);
+            --glass-blur: blur(12px);
+        }
+
+        body { margin:0; font-family:'Satoshi', sans-serif; background:var(--color-bg); color:var(--color-primary); -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s; }
+        .app { display:grid; grid-template-columns: 280px 1fr; min-height:100vh; }
+        
+        /* Sidebar */
+        .sidebar { background:var(--color-surface); border-right:1px solid var(--color-border); padding:2rem 1.5rem; display:flex; flex-direction:column; gap:0.5rem; }
+        .sidebar h2 { font-size: 1.4rem; font-weight: 900; color: var(--color-primary); margin: 0 0 2rem 0; letter-spacing: -0.5px; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar h2 span { background: var(--color-accent); color: #0f172a; padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+        
+        .btn-nav { padding:0.8rem 1rem; border-radius:12px; border:none; cursor:pointer; font-weight:600; font-size:0.95rem; background:transparent; color:var(--color-text-muted); transition: all 0.2s; text-align: left; display: flex; align-items: center; gap: 12px; }
+        .btn-nav:hover { background: var(--color-bg); color: var(--color-primary); }
+        .btn-nav.active { background: rgba(2, 132, 199, 0.15); color: var(--color-accent); border-left: 4px solid var(--color-accent); padding-left: 12px; }
+        
+        .main { padding:2.5rem; overflow-y: auto; }
+        .page { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-md); }
+        
+        /* Stylish Welcome Banner */
+        .welcome-banner { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 2.5rem; border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .welcome-banner::before { content: ''; position: absolute; top: -50%; right: -20%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(2,132,199,0.2) 0%, transparent 70%); pointer-events: none; }
+        .welcome-banner h1 { margin: 0; font-size: 2.2rem; font-weight: 900; letter-spacing: -1px; }
+        .welcome-banner p { margin: 8px 0 0 0; color: #94a3b8; font-size: 1rem; font-weight: 500; }
+        .live-clock { background: rgba(255,255,255,0.07); padding: 10px 20px; border-radius: 30px; font-weight: 700; font-size: 1rem; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 4px 12px rgba(0,0,0,0.1); letter-spacing: 0.5px; }
+        
+        /* Stylish Grid UI */
+        .grid-dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        
+        /* Premium Dashboard Cards */
+        .dash-card { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--color-border); border-radius: 24px; padding: 1.8rem; position: relative; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; }
+        .dash-card:hover { transform: translateY(-5px); box-shadow: 0 12px 20px rgba(0,0,0,0.08); }
+        .dash-card .icon-bg { position: absolute; right: -10px; bottom: -10px; font-size: 5rem; opacity: 0.06; font-weight: 900; pointer-events: none; }
+        .dash-card .label { font-size: 0.85rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .dash-card .value { font-size: 2.8rem; font-weight: 900; margin: 12px 0 6px 0; color: var(--color-primary); letter-spacing: -1px; }
+        .dash-card .footer-text { font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted); display: flex; align-items: center; gap: 5px; }
+        
+        /* Modern Progress Indicators */
+        .progress-container { margin-top: 12px; background: rgba(0,0,0,0.05); border-radius: 20px; height: 8px; overflow: hidden; }
+        :root[data-theme="dark"] .progress-container { background: rgba(255,255,255,0.05); }
+        .progress-bar { height: 100%; border-radius: 20px; width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Quick Actions Panel */
+        .quick-actions-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .action-tile { background: var(--color-surface); border: 1px solid var(--color-border); padding: 1.2rem; border-radius: 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; font-weight: 700; transition: all 0.2s; text-align: left; color: var(--color-primary); }
+        .action-tile:hover { background: var(--color-accent); color: #0f172a; border-color: var(--color-accent); transform: scale(1.02); }
+        .action-tile span { font-size: 1.5rem; }
+
+        .grid-4 { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-bottom: 1rem; }
+        .mini-counter { background: var(--color-surface); border: 1px solid var(--color-border); padding: 1rem; border-radius: 12px; font-weight: 700; font-size: 0.9rem; text-align: center; }
+
+        .btn { padding:0.7rem 1.5rem; border-radius:12px; border:none; cursor:pointer; font-weight:600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .btn-primary { background:var(--color-accent); color: #0f172a; }
+        .btn-danger { background:var(--color-danger); color:#fff; }
+        .btn-success { background:var(--color-success); color:#fff; }
+        .btn-whatsapp { background:#25D366; color:#fff; }
+        .hidden { display:none; }
+        
+        /* BADGE MATRIX */
+        .badge-base { padding: 4px 10px; font-size: 11px; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; letter-spacing: 0.3px; text-transform: uppercase; }
+        .bg-gold-prod { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); color: #92400e; border: 1px solid #f59e0b; }
+        .bg-gold-sales { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); color: #9a3412; border: 1px solid #ea580c; }
+        .bg-gold-accts { background: linear-gradient(135deg, #ecfccb 0%, #d9f99d 100%); color: #3f6212; border: 1px solid #65a30d; }
+        .bg-gold-hr { background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); color: #9d174d; border: 1px solid #db2777; }
+        .bg-silver-prod { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .bg-silver-sales { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .bg-silver-accts { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .bg-silver-hr { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+
+        input, select, textarea { width:100%; padding:0.75rem 1rem; border:1px solid var(--color-border); border-radius:12px; box-sizing: border-box; margin-top: 6px; font-family: inherit; font-size: 0.9rem; background: var(--color-surface); color: var(--color-primary); }
+        
+        .search-wrapper { position: relative; margin-bottom: 1rem; }
+        .search-input { padding-left: 2.5rem; background: var(--color-surface); border: 1px solid var(--color-accent); font-weight: 500; }
+        .search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-30%); color: var(--color-accent); font-size: 1.1rem; pointer-events: none; }
+        
+        .dept-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 5px; }
+        .tab-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--text-muted); cursor: pointer; font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+        .tab-btn.active { background: var(--color-accent); color: #0f172a; border-color: var(--color-accent); }
+
+        table { width:100%; border-collapse:collapse; margin-top:1rem; }
+        th { text-align:left; padding:1rem; font-weight: 700; color: var(--color-text-muted); background: var(--color-bg); border-bottom: 2px solid var(--color-border); font-size: 0.8rem; letter-spacing: 0.5px; }
+        td { text-align:left; padding:1rem; border-bottom:1px solid var(--color-border); font-size: 0.95rem; }
+        
+        .status-present { background-color: #dcfce7; color: #15803d; font-weight: bold; border-radius: 6px; padding: 4px 8px; border: none; }
+        .status-absent { background-color: #fee2e2; color: #b91c1c; font-weight: bold; border-radius: 6px; padding: 4px 8px; border: none; }
+        .status-half { background-color: #fef3c7; color: #92400e; border-radius: 6px; padding: 4px 8px; border: none; }
+        
+        .remark-dropdown-style { border: 1px solid var(--color-border); background: var(--color-surface); font-weight: 500; border-radius: 8px; font-size: 0.85rem; cursor: pointer; padding: 6px 12px; }
+        .remark-required-border { border: 1.5px solid var(--color-danger) !important; background: rgba(239, 68, 68, 0.03); }
+        
+        .theme-toggle-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 5px; border-radius: 50%; }
+        .backup-section { border-top: 1px solid var(--color-border); margin-top: auto; padding-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+        #slipTemplateContainer { background: white; padding: 30px; font-family: 'Satoshi', sans-serif; color: #1e293b; width: 6.5in; margin: 0 auto; line-height: 1.5; border: 1px solid #cbd5e1; }
+        .slip-header { text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 15px; margin-bottom: 20px; }
+        .slip-header h2 { margin: 0; font-size: 1.6rem; font-weight: 900; color: #0f172a; }
+        .slip-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; font-size: 0.9rem; }
+        .slip-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .slip-table th { background: #f1f5f9; color: #0f172a; font-weight: 700; border: 1px solid #cbd5e1; padding: 8px 12px; }
+        .slip-table td { border: 1px solid #cbd5e1; padding: 10px 12px; color: #334155; }
+        .slip-total-box { background: #f8fafc; border: 1px solid #94a3b8; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; font-weight: 900; color: #0f172a; }
+
+        /* FULL REPORT PDF ARCHIVE TEMPLATE STYLES */
+        #fullReportPdfContainer { background: white; padding: 40px; font-family: 'Satoshi', sans-serif; color: #0f172a; width: 8.5in; margin: 0 auto; box-sizing: border-box; }
+        .report-pdf-header { text-align: center; border-bottom: 3px double #0f172a; padding-bottom: 15px; margin-bottom: 20px; }
+        .report-pdf-header h1 { margin: 0; font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; }
+        .report-pdf-header p { margin: 5px 0 0 0; color: #475569; font-size: 1rem; font-weight: 600; }
+        .report-pdf-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .report-pdf-table th { background: #0f172a; color: white; padding: 10px; font-size: 11px; text-transform: uppercase; border: 1px solid #334155; font-weight: 700; text-align: left; }
+        .report-pdf-table td { padding: 10px; font-size: 11px; border: 1px solid #cbd5e1; color: #1e293b; }
+        .report-pdf-table tr:nth-child(even) { background-color: #f8fafc; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <aside class="sidebar">
+        <h2>"BOOKSTALL" <span>V6.0.0</span> <button class="theme-toggle-btn" onclick="toggleTheme()">🌓</button></h2>
+        <button class="btn-nav active" id="nav-dashboard" onclick="switchPage('dashboard')">🏠 Dashboard Hub</button>
+        <button class="btn-nav" id="nav-employees" onclick="switchPage('employees')">👥 Employee Database</button>
+        <button class="btn-nav" id="nav-attendance" onclick="switchPage('attendance')">📝 Daily Roster</button>
+        <button class="btn-nav" id="nav-reports" onclick="switchPage('reports')">📊 Payroll & Slips</button>
+        
+        <button class="btn btn-primary" id="runAutoBtn" style="margin-top:1.5rem; justify-content: center; font-size:0.85rem;">⚡ Force Auto-Present</button>
+        
+        <div class="backup-section">
+            <button class="btn" onclick="exportBackup()" style="font-size:12px; background:var(--color-bg); color:var(--color-primary); justify-content: center;">📤 Export Vault</button>
+            <button class="btn" onclick="document.getElementById('importFile').click()" style="font-size:12px; background:var(--color-bg); color:var(--color-primary); justify-content: center;">📥 Import Vault</button>
+            <input type="file" id="importFile" class="hidden" accept=".json" onchange="importBackup(event)">
+        </div>
+    </aside>
+
+    <main class="main">
+        <section id="dashboardPage" class="page">
+            <div class="welcome-banner">
+                <div>
+                    <h1>Welcome Back, Hardi Patel!</h1>
+                    <p>Dynamic Custom Icons & Advanced Dropdown Remarks Enabled.</p>
+                </div>
+                <div class="live-clock" id="liveClock">00:00:00 PM</div>
+            </div>
+            
+            <div class="grid-dashboard">
+                <div class="dash-card">
+                    <div class="icon-bg">👥</div>
+                    <div class="label">Total Workforce</div>
+                    <div class="value" id="statTotal">0</div>
+                    <div class="footer-text">Registered Employees</div>
+                </div>
+                
+                <div class="dash-card" style="border-bottom: 4px solid var(--color-success);">
+                    <div class="icon-bg" style="color: var(--color-success)">🟢</div>
+                    <div class="label">Checked In Today</div>
+                    <div class="value" id="statPresent" style="color:var(--color-success)">0</div>
+                    <div class="footer-text" id="presentPctLabel">0% Attendance Rate</div>
+                    <div class="progress-container"><div class="progress-bar" id="presentBar" style="background: var(--color-success);"></div></div>
+                </div>
+
+                <div class="dash-card" style="border-bottom: 4px solid var(--color-danger);">
+                    <div class="icon-bg" style="color: var(--color-danger)">🔴</div>
+                    <div class="label">Absent Track</div>
+                    <div class="value" id="statAbsent" style="color:var(--color-danger)">0</div>
+                    <div class="footer-text" id="absentPctLabel">0% Absence Rate</div>
+                    <div class="progress-container"><div class="progress-bar" id="absentBar" style="background: var(--color-danger);"></div></div>
+                </div>
+
+                <div class="dash-card" style="border-bottom: 4px solid var(--color-warning);">
+                    <div class="icon-bg" style="color: var(--color-warning)">🟡</div>
+                    <div class="label">Half Day Logs</div>
+                    <div class="value" id="statHalf" style="color:var(--color-warning)">0</div>
+                    <div class="footer-text" id="halfPctLabel">0% Half Day Rate</div>
+                    <div class="progress-container"><div class="progress-bar" id="halfBar" style="background: var(--color-warning);"></div></div>
+                </div>
+            </div>
+
+            <div class="card" style="background: transparent; border: none; padding: 0;">
+                <h3 style="margin-bottom: 1rem; font-weight: 900; font-size: 1.2rem; letter-spacing: -0.5px;">⚡ Quick Management Tiles</h3>
+                <div class="quick-actions-panel">
+                    <div class="action-tile" onclick="switchPage('attendance')">
+                        <span>📝</span> Fill Today's Attendance
+                    </div>
+                    <div class="action-tile" onclick="switchPage('employees'); toggleEmpForm();">
+                        <span>➕</span> Add New Employee Profile
+                    </div>
+                    <div class="action-tile" onclick="switchPage('reports')">
+                        <span>📊</span> Compile & Export Payroll
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="employeesPage" class="page hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem">
+                <h2>Employee Directory</h2>
+                <button class="btn btn-primary" onclick="toggleEmpForm()">+ Add Employee Profile</button>
+            </div>
+
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchEmpInput" class="search-input" placeholder="કર્મચારીનું નામ, કોડ, કે ડિપાર્ટમેન્ટથી શોધો..." onkeyup="filterEmployees()">
+            </div>
+
+            <div id="empFormContainer" class="card hidden">
+                <form id="employeeForm">
+                    <input type="hidden" id="employeeId">
+                    <div class="grid-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1.5rem;">
+                        <label>Code* <input id="empCode" required placeholder="EMP-101"></label>
+                        <label>Full Name* <input id="empName" required placeholder="John Doe"></label>
+                        <label>WhatsApp Number* <input id="empPhone" required placeholder="919876543210"></label>
+                        <label>Department
+                            <select id="empDept">
+                                <option value="Production">Production 🏭</option>
+                                <option value="Sales & Marketing">Sales & Marketing 📈</option>
+                                <option value="Accounts">Accounts 💰</option>
+                                <option value="Human Resources">Human Resources 👔</option>
+                            </select>
+                        </label>
+                        <label>Role / Designation*
+                            <select id="empRole">
+                                <option value="Staff">Staff Member (Silver)</option>
+                                <option value="Manager">Manager / Head (Gold 👑)</option>
+                            </select>
+                        </label>
+                        <label>Monthly Salary <input type="number" id="empSalary" placeholder="₹ Amount"></label>
+                        <label>Advance (ઉપાડ) <input type="number" id="empAdvance" value="0"></label>
+                        <label>PAN Ref <input id="empPan" placeholder="Optional Reference"></label>
+                    </div>
+                    <div style="margin-top:1.5rem; display:flex; gap:10px">
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                        <button type="button" class="btn" style="background:var(--color-border)" onclick="toggleEmpForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card" style="overflow-x:auto; padding:0;">
+                <table>
+                    <thead>
+                        <tr><th>Code</th><th>Name</th><th>WhatsApp</th><th>Dynamic Badge Identity</th><th>Salary</th><th>Advance</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="empTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="attendancePage" class="page hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+                <h2>Daily Matrix Verification</h2>
+                <div style="display:flex; align-items:center; gap:10px">
+                    <span id="dayIndicator" style="font-weight:700; font-size:0.95rem; color:var(--color-accent)"></span>
+                    <input type="date" id="attDate" style="width:200px; margin-top:0;">
+                </div>
+            </div>
+
+            <div class="grid-4">
+                <div class="mini-counter">Workforce <span id="miniTotal">0</span></div>
+                <div class="mini-counter" style="color:var(--color-success)">Present <span id="miniPresent">0</span></div>
+                <div class="mini-counter" style="color:var(--color-danger)">Absent <span id="miniAbsent">0</span></div>
+                <div class="mini-counter" style="color:var(--color-warning)">Half Day <span id="miniHalf">0</span></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:1rem;">
+                <div class="dept-tabs" id="deptTabsContainer">
+                    <button class="tab-btn active" id="tabDept_All" onclick="filterDeptTab('All', this)">All Depts</button>
+                    <button class="tab-btn" onclick="filterDeptTab('Production', this)">Production 🏭</button>
+                    <button class="tab-btn" onclick="filterDeptTab('Sales & Marketing', this)">Sales 📈</button>
+                    <button class="tab-btn" onclick="filterDeptTab('Accounts', this)">Accounts 💰</button>
+                    <button class="tab-btn" onclick="filterDeptTab('Human Resources', this)">HR 👔</button>
+                    <button class="tab-btn" style="border-color:#fcd34d; background:rgba(252,211,77,0.1);" id="tabDept_Manager" onclick="filterDeptTab('ManagersOnly', this)">👑 Show Managers</button>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="bulkMarkStatus('Present')">⚡ Mark All Present</button>
+                    <button class="btn" style="padding:6px 12px; font-size:12px; background:var(--color-border)" onclick="bulkMarkStatus('Clear')">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchAttInput" class="search-input" placeholder="હાજરી પૂર્તિ લિસ્ટમાં નામથી શોધો..." onkeyup="filterAttendance()">
+            </div>
+
+            <div class="card" style="padding:0; overflow:hidden;">
+                <table>
+                    <thead><tr><th>Code</th><th>Name Identity</th><th>Status Option</th><th>Remarks Note</th></tr></thead>
+                    <tbody id="attTableBody"></tbody>
+                </table>
+                <div style="padding:1.5rem; background:var(--color-bg); border-top:1px solid var(--color-border);">
+                    <button class="btn btn-success" onclick="saveAllAttendance()">✅ Synchronize Daily Records</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="reportsPage" class="page hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem">
+                <h2>Payroll Ledgers & Slips</h2>
+                <div style="display:flex; gap:10px">
+                    <input type="month" id="reportMonth" style="width:180px; margin-top:0;">
+                    <button class="btn btn-primary" onclick="generateReport()">Compile Payroll</button>
+                </div>
+            </div>
+
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchReportInput" class="search-input" placeholder="સેલરી લિસ્ટ કે સ્લિપ શોધવા નામ ટાઈપ કરો..." onkeyup="filterReports()">
+            </div>
+
+            <div class="card" style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr style="background:var(--color-bg)">
+                            <th>Code</th><th>Name & Designation</th><th>Base Salary</th><th>P</th><th>A</th><th>H</th><th>Advance</th><th>Net Payout</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody">
+                        <tr><td colspan="9" style="text-align:center; padding:2rem; color:var(--color-text-muted);">Execute month matrix compilation mapping.</td></tr>
+                    </tbody>
+                </table>
+                <div id="fullReportWaAction" class="hidden" style="padding: 1.5rem; text-align: right; background: var(--color-bg); border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end; gap: 10px;">
+                    <button class="btn" style="background:#0f172a; color:#fff;" onclick="downloadFullReportPDF()">📥 Download Full Report PDF</button>
+                    <button class="btn btn-whatsapp" onclick="shareFullReportOnWhatsApp()">📢 Share Full Report on WhatsApp</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div style="position: absolute; left: -9999px; top: -9999px;">
+    <div id="slipTemplateContainer">
+        <div class="slip-header">
+            <h2>COMPANY SALARY ARCHIVE SLIP</h2>
+            <p id="slipStatementMonth">Timeline: May 2026</p>
+        </div>
+        <div class="slip-meta-grid">
+            <div>
+                <strong>Code:</strong> <span id="slipEmpCode">-</span><br>
+                <strong>Name:</strong> <span id="slipEmpName">-</span><br>
+                <strong>Dept:</strong> <span id="slipEmpDept">-</span>
+            </div>
+            <div style="text-align: right;">
+                <strong>PAN Ref:</strong> <span id="slipEmpPan">-</span><br>
+                <strong>Date:</strong> <span id="slipGenDate">-</span>
+            </div>
+        </div>
+        <table class="slip-table">
+            <thead><tr><th>Attendance Metrics</th><th style="text-align: right;">Value Log</th></tr></thead>
+            <tbody>
+                <tr><td>Present Roster (Full Shift Days)</td><td style="text-align: right;" id="slipDaysP">0</td></tr>
+                <tr><td>Half Shift Record Days</td><td style="text-align: right;" id="slipDaysH">0</td></tr>
+                <tr><td>Absent Unpaid Days</td><td style="text-align: right;" id="slipDaysA">0</td></tr>
+                <tr style="font-weight: 700; background: #f1f5f9;"><td>Net Computational Payable Days</td><td style="text-align: right;" id="slipPayableDays">0 Days</td></tr>
+            </tbody>
+        </table>
+        <table class="slip-table">
+            <thead><tr><th>Payroll Breakdowns</th><th style="text-align: right;">Valuation (INR)</th></tr></thead>
+            <tbody>
+                <tr><td>Base Allocated Monthly Salary</td><td style="text-align: right;" id="slipBaseSalary">₹0</td></tr>
+                <tr><td>Loss of Pay (Absence Deductions)</td><td style="text-align: right; color: #ef4444;" id="slipDeductions">-₹0</td></tr>
+                <tr><td>Salary Advance Recovery</td><td style="text-align: right; color: #ef4444;" id="slipAdvanceDeduct">-₹0</td></tr>
+            </tbody>
+        </table>
+        <div class="slip-total-box">
+            <span>NET ACCOUNT DISBURSED PAYOUT:</span>
+            <span style="color: #16a34a;" id="slipNetPayout">₹0</span>
+        </div>
+    </div>
+</div>
+
+<div style="position: absolute; left: -9999px; top: -9999px;">
+    <div id="fullReportPdfContainer">
+        <div class="report-pdf-header">
+            <h1 style="text-transform: uppercase;">BOOKSTALL- MONTHLY PAYROLL LEDGER</h1>
+            <p id="pdfReportTimeline">Timeline: -</p>
+        </div>
+        <table class="report-pdf-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Employee Name</th>
+                    <th>Dept / Role</th>
+                    <th>Base Salary</th>
+                    <th>P</th>
+                    <th>A</th>
+                    <th>H</th>
+                    <th>Deduction</th>
+                    <th>Advance</th>
+                    <th>Net Disbursed</th>
+                </tr>
+            </thead>
+            <tbody id="pdfReportTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const state = {
+    employees: JSON.parse(localStorage.getItem('desk_emps')) || [],
+    attendance: JSON.parse(localStorage.getItem('desk_att')) || [],
+    settings: { lastRun: localStorage.getItem('desk_last_run') || '', theme: localStorage.getItem('desk_theme') || 'light' }
+};
+
+let selectedDeptTab = "All";
+const runtimeOtherNotes = {};
+
+function saveLocal() {
+    localStorage.setItem('desk_emps', JSON.stringify(state.employees));
+    localStorage.setItem('desk_att', JSON.stringify(state.attendance));
+    localStorage.setItem('desk_last_run', state.settings.lastRun);
+    localStorage.setItem('desk_theme', state.settings.theme);
+}
+function uid() { return 'id' + Math.random().toString(36).substr(2, 9); }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function applyTheme() { document.documentElement.setAttribute('data-theme', state.settings.theme); }
+function toggleTheme() { state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light'; saveLocal(); applyTheme(); }
+
+function updateLiveClock() {
+    const now = new Date();
+    document.getElementById('liveClock').innerText = now.toLocaleTimeString();
+}
+setInterval(updateLiveClock, 1000);
+
+function getPremiumBadge(dept, role) {
+    let styleClass = "";
+    let icon = "⚙️"; 
+    if(dept === "Production") icon = "🏭";
+    else if(dept === "Sales & Marketing") icon = "📈";
+    else if(dept === "Accounts") icon = "💰";
+    else if(dept === "Human Resources") icon = "👔";
+
+    if(role === 'Manager') {
+        icon = "👑 MGR:";
+        if(dept === "Production") styleClass = "bg-gold-prod";
+        else if(dept === "Sales & Marketing") styleClass = "bg-gold-sales";
+        else if(dept === "Accounts") styleClass = "bg-gold-accts";
+        else if(dept === "Human Resources") styleClass = "bg-gold-hr";
+    } else {
+        if(dept === "Production") styleClass = "bg-silver-prod";
+        else if(dept === "Sales & Marketing") styleClass = "bg-silver-sales";
+        else if(dept === "Accounts") styleClass = "bg-silver-accts";
+        else if(dept === "Human Resources") styleClass = "bg-silver-hr";
+    }
+    return `<span class="badge-base ${styleClass}">${icon} ${dept}</span>`;
+}
+
+function switchPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('active'));
+    document.getElementById(pageId + 'Page').classList.remove('hidden');
+    document.getElementById('nav-' + pageId).classList.add('active');
+    
+    if(pageId === 'employees') renderEmployees();
+    if(pageId === 'attendance') renderAttendance();
+    if(pageId === 'dashboard') renderStats();
+}
+
+function toggleEmpForm() { document.getElementById('empFormContainer').classList.toggle('hidden'); }
+
+document.getElementById('employeeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('employeeId').value || uid();
+    const newEmp = {
+        id, code: document.getElementById('empCode').value,
+        name: document.getElementById('empName').value,
+        phone: document.getElementById('empPhone').value,
+        dept: document.getElementById('empDept').value,
+        role: document.getElementById('empRole').value || 'Staff',
+        salary: parseFloat(document.getElementById('empSalary').value) || 0,
+        advance: parseFloat(document.getElementById('empAdvance').value) || 0,
+        pan: document.getElementById('empPan').value || '-'
+    };
+    const idx = state.employees.findIndex(emp => emp.id === id);
+    if(idx > -1) state.employees[idx] = newEmp;
+    else state.employees.push(newEmp);
+    saveLocal(); toggleEmpForm(); document.getElementById('employeeForm').reset(); renderEmployees();
+});
+
+function renderEmployees() {
+    document.getElementById('empTableBody').innerHTML = state.employees.map(emp => {
+        return `
+            <tr class="emp-row">
+                <td><code>${emp.code}</code></td>
+                <td><strong>${emp.name}</strong></td>
+                <td><a href="https://wa.me/${emp.phone}" target="_blank" style="color:#25D366; text-decoration:none; font-weight:bold;">🟢 ${emp.phone || '-'}</a></td>
+                <td>${getPremiumBadge(emp.dept, emp.role || 'Staff')}</td>
+                <td>₹${emp.salary.toLocaleString('en-IN')}</td>
+                <td style="color:var(--color-danger)">₹${(emp.advance || 0).toLocaleString('en-IN')}</td>
+                <td>
+                    <button class="btn" style="padding:6px 12px; background:var(--color-bg);" onclick="editEmp('${emp.id}')">✏️</button>
+                    <button class="btn btn-danger" style="padding:6px 12px;" onclick="deleteEmp('${emp.id}')">🗑️</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function filterEmployees() {
+    const query = document.getElementById('searchEmpInput').value.toLowerCase();
+    document.querySelectorAll('.emp-row').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
+    });
+}
+
+function editEmp(id) {
+    const emp = state.employees.find(e => e.id === id);
+    document.getElementById('employeeId').value = emp.id;
+    document.getElementById('empCode').value = emp.code;
+    document.getElementById('empName').value = emp.name;
+    document.getElementById('empPhone').value = emp.phone || '';
+    document.getElementById('empDept').value = emp.dept;
+    document.getElementById('empRole').value = emp.role || 'Staff';
+    document.getElementById('empSalary').value = emp.salary;
+    document.getElementById('empAdvance').value = emp.advance || 0;
+    document.getElementById('empPan').value = emp.pan === '-' ? '' : emp.pan;
+    document.getElementById('empFormContainer').classList.remove('hidden');
+}
+
+function deleteEmp(id) {
+    if(confirm("Delete employee profile?")) { state.employees = state.employees.filter(e => e.id !== id); saveLocal(); renderEmployees(); }
+}
+
+function renderAttendance() {
+    const date = document.getElementById('attDate').value || today();
+    document.getElementById('attDate').value = date;
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const dayName = dayNames[new Date(date).getDay()];
+    const dayEl = document.getElementById('dayIndicator');
+    dayEl.innerText = `📆 ${dayName}`;
+    dayEl.style.color = (dayName === "Sunday") ? "var(--color-danger)" : "var(--color-accent)";
+
+    document.getElementById('attTableBody').innerHTML = state.employees.map(emp => {
+        const record = state.attendance.find(a => a.empId === emp.id && a.date === date) || { status: 'Present', note: '' };
+        let displayStyle = "";
+        if(selectedDeptTab === "ManagersOnly") displayStyle = (emp.role === 'Manager') ? "" : "none";
+        else displayStyle = (selectedDeptTab === "All" || emp.dept === selectedDeptTab) ? "" : "none";
+
+        const predefinedOptions = ["1. RAJA LAINE GAYA", "2. RAJA LIDHAVAGAR GAYA", "3. BIMAR CHE", "4. GHARE GAYA"];
+        let isOtherValue = false, selectedDropdownValue = "";
+
+        if(record.note && record.status !== 'Present') {
+            if(predefinedOptions.includes(record.note)) selectedDropdownValue = record.note;
+            else if(record.note !== 'Automated') { selectedDropdownValue = "5. OTHER"; isOtherValue = true; runtimeOtherNotes[emp.id] = record.note; }
+        }
+
+        return `
+            <tr class="att-row" data-dept="${emp.dept}" data-role="${emp.role || 'Staff'}" style="display: ${displayStyle}">
+                <td><code>${emp.code}</code></td>
+                <td><strong class="att-search-name">${emp.name}</strong> <span style="margin-left:8px;">${getPremiumBadge(emp.dept, emp.role || 'Staff')}</span></td>
+                <td>
+                    <select id="status_${emp.id}" onchange="onStatusChange('${emp.id}')" style="margin-top:0; width:140px;">
+                        <option value="Present" ${record.status === 'Present' ? 'selected' : ''}>Present</option>
+                        <option value="Absent" ${record.status === 'Absent' ? 'selected' : ''}>Absent</option>
+                        <option value="Half Day" ${record.status === 'Half Day' ? 'selected' : ''}>Half Day</option>
+                    </select>
+                </td>
+                <td>
+                    <select id="note_select_${emp.id}" class="remark-dropdown-style" onchange="onRemarkDropdownChange('${emp.id}')" style="margin-top:0; width:100%;">
+                        <option value="" ${selectedDropdownValue === "" ? 'selected' : ''}>-- સેટ નથી / હાજર --</option>
+                        <option value="1. RAJA LAINE GAYA" ${selectedDropdownValue === "1. RAJA LAINE GAYA" ? 'selected' : ''}>1. RAJA LAINE GAYA</option>
+                        <option value="2. RAJA LIDHAVAGAR GAYA" ${selectedDropdownValue === "2. RAJA LIDHAVAGAR GAYA" ? 'selected' : ''}>2. RAJA LIDHAVAGAR GAYA</option>
+                        <option value="3. BIMAR CHE" ${selectedDropdownValue === "3. BIMAR CHE" ? 'selected' : ''}>3. BIMAR CHE</option>
+                        <option value="4. GHARE GAYA" ${selectedDropdownValue === "4. GHARE GAYA" ? 'selected' : ''}>4. GHARE GAYA</option>
+                        <option value="5. OTHER" ${isOtherValue ? 'selected' : ''}>5. OTHER (અન્ય કારણ લખો...)</option>
+                    </select>
+                    <div id="other_label_container_${emp.id}" style="font-size:11px; margin-top:4px; color:var(--color-accent); font-weight:700;">
+                        ${isOtherValue ? '👉 કારણ: ' + record.note : ''}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+    state.employees.forEach(emp => onStatusChange(emp.id));
+}
+
+function onStatusChange(empId) {
+    const select = document.getElementById('status_' + empId);
+    const remarkDropdown = document.getElementById('note_select_' + empId);
+    if(!select) return;
+    select.className = select.value === 'Present' ? 'status-present' : select.value === 'Absent' ? 'status-absent' : 'status-half';
+    if(select.value === 'Absent' || select.value === 'Half Day') remarkDropdown.classList.add('remark-required-border');
+    else remarkDropdown.classList.remove('remark-required-border');
+    calculateLiveCounters();
+}
+
+function onRemarkDropdownChange(empId) {
+    const dropdown = document.getElementById('note_select_' + empId);
+    const labelContainer = document.getElementById('other_label_container_' + empId);
+    if(dropdown && dropdown.value === "5. OTHER") {
+        const customReason = prompt("ગેરહાજરીનું અન્ય કારણ અહીં ટાઈપ કરો:", runtimeOtherNotes[empId] || "");
+        if (customReason && customReason.trim() !== "") {
+            runtimeOtherNotes[empId] = customReason.trim();
+            labelContainer.innerHTML = `👉 કારણ: ${customReason.trim()}`;
+        } else if (!runtimeOtherNotes[empId]) {
+            dropdown.value = ""; labelContainer.innerHTML = "";
+        }
+    } else if(labelContainer) { labelContainer.innerHTML = ""; }
+}
+
+function calculateLiveCounters() {
+    let t = 0, p = 0, a = 0, h = 0;
+    state.employees.forEach(emp => {
+        const select = document.getElementById('status_' + emp.id);
+        if(select) {
+            t++;
+            if(select.value === 'Present') p++;
+            if(select.value === 'Absent') a++;
+            if(select.value === 'Half Day') h++;
+        }
+    });
+    if(document.getElementById('miniTotal')) {
+        document.getElementById('miniTotal').innerText = t;
+        document.getElementById('miniPresent').innerText = p;
+        document.getElementById('miniAbsent').innerText = a;
+        document.getElementById('miniHalf').innerText = h;
+    }
+}
+
+function bulkMarkStatus(status) {
+    state.employees.forEach(emp => {
+        const select = document.getElementById('status_' + emp.id);
+        const dropdown = document.getElementById('note_select_' + emp.id);
+        const labelContainer = document.getElementById('other_label_container_' + emp.id);
+        if(select) {
+            let shouldMark = false;
+            if(selectedDeptTab === "All") shouldMark = true;
+            else if(selectedDeptTab === "ManagersOnly" && emp.role === 'Manager') shouldMark = true;
+            else if(emp.dept === selectedDeptTab) shouldMark = true;
+
+            if(shouldMark) {
+                select.value = status === 'Clear' ? 'Present' : status;
+                if(status === 'Clear' && dropdown) { dropdown.value = ""; labelContainer.innerHTML = ""; delete runtimeOtherNotes[emp.id]; }
+                onStatusChange(emp.id);
+            }
+        }
+    });
+}
+
+function filterDeptTab(dept, btn) {
+    selectedDeptTab = dept;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterAttendance();
+}
+
+function filterAttendance() {
+    const query = document.getElementById('searchAttInput').value.toLowerCase();
+    document.querySelectorAll('.att-row').forEach(row => {
+        const name = row.querySelector('.att-search-name').textContent.toLowerCase();
+        const rowDept = row.getAttribute('data-dept');
+        const rowRole = row.getAttribute('data-role');
+        let matchesTab = (selectedDeptTab === "All" || (selectedDeptTab === "ManagersOnly" && rowRole === "Manager") || rowDept === selectedDeptTab);
+        row.style.display = (matchesTab && name.includes(query)) ? "" : "none";
+    });
+}
+
+let currentCompiledReport = [];
+function generateReport() {
+    const month = document.getElementById('reportMonth').value; if(!month) return alert("Select month timeline.");
+    const tbody = document.getElementById('reportTableBody'); tbody.innerHTML = ""; currentCompiledReport = [];
+
+    state.employees.forEach(emp => {
+        const monthly = state.attendance.filter(a => a.empId === emp.id && a.date.startsWith(month));
+        const p = monthly.filter(a => a.status === 'Present').length;
+        const a = monthly.filter(a => a.status === 'Absent').length;
+        const h = monthly.filter(a => a.status === 'Half Day').length;
+        const payableDays = p + (h * 0.5);
+        let deduction = Math.round(((emp.salary || 0) / 30) * (30 - payableDays));
+        let netSalary = Math.round(((emp.salary || 0) / 30) * payableDays) - (emp.advance || 0);
+        if(netSalary < 0) netSalary = 0;
+
+        currentCompiledReport.push({ 
+            name: emp.name, 
+            code: emp.code, 
+            dept: emp.dept,
+            role: emp.role || 'Staff',
+            salary: emp.salary, 
+            p: p, 
+            a: a, 
+            h: h, 
+            advance: emp.advance || 0, 
+            deduction: deduction,
+            net: netSalary,
+            month: month
+        });
+
+        tbody.innerHTML += `
+            <tr class="report-row">
+                <td><code>${emp.code}</code></td>
+                <td><strong class="report-search-name">${emp.name}</strong> <span style="margin-left:6px;">${getPremiumBadge(emp.dept, emp.role || 'Staff')}</span></td>
+                <td>₹${emp.salary}</td><td>${p}</td><td>${a}</td><td>${h}</td>
+                <td style="color:var(--color-danger)">₹${emp.advance}</td>
+                <td style="font-weight:900; color:var(--color-success)">₹${netSalary.toLocaleString('en-IN')}</td>
+                <td>
+                    <button class="btn btn-primary" style="padding:4px 8px; font-size:11px;" onclick="printSingleSlip('${emp.id}', '${month}')">🖨️ Slip</button>
+                    <button class="btn btn-whatsapp" style="padding:4px 8px; font-size:11px;" onclick="shareSlipOnWhatsApp('${emp.id}', '${month}')">🟢 WA</button>
+                </td>
+            </tr>
+        `;
+    });
+    if(state.employees.length > 0) document.getElementById('fullReportWaAction').classList.remove('hidden');
+}
+
+function filterReports() {
+    const query = document.getElementById('searchReportInput').value.toLowerCase();
+    document.querySelectorAll('.report-row').forEach(row => {
+        const name = row.querySelector('.report-search-name').textContent.toLowerCase();
+        row.style.display = name.includes(query) ? "" : "none";
+    });
+}
+
+function shareSlipOnWhatsApp(empId, month) {
+    const emp = state.employees.find(e => e.id === empId); if(!emp) return;
+    const monthly = state.attendance.filter(a => a.empId === emp.id && a.date.startsWith(month));
+    const p = monthly.filter(a => a.status === 'Present').length, a = monthly.filter(a => a.status === 'Absent').length, h = monthly.filter(a => a.status === 'Half Day').length;
+    const payableDays = p + (h * 0.5);
+    let deduction = Math.round(((emp.salary || 0) / 30) * (30 - payableDays));
+    let net = Math.round(((emp.salary || 0) / 30) * payableDays) - (emp.advance || 0); if(net < 0) net = 0;
+
+    let message = `*📄 JAY SWAMINARAYAN*%0A` +
+                  `-----------------------------------%0A` +
+                  `*Timeline:* ${month}%0A` +
+                  `*Emp Code:* ${emp.code}%0A` +
+                  `*Name:* ${emp.name}%0A` +
+                  `-----------------------------------%0A` +
+                  `*Present (P):* ${p} Days%0A` +
+                  `*Absent (A):* ${a} Days%0A` +
+                  `*Half Day (H):* ${h} Days%0A` +
+                  `*Payable Days:* ${payableDays} Days%0A` +
+                  `-----------------------------------%0A` +
+                  `*Base Salary:* ₹${emp.salary.toLocaleString('en-IN')}%0A` +
+                  `*Unpaid Deduction:* ₹${deduction.toLocaleString('en-IN')}%0A` +
+                  `*Advance (ઉપાડ):* ₹${(emp.advance || 0).toLocaleString('en-IN')}%0A` +
+                  `-----------------------------------%0A` +
+                  `*NET PAYOUT:* ₹${net.toLocaleString('en-IN')}%0A` +
+                  `-----------------------------------%0A` +
+                  `_SALRY SLIP_`;
+                  
+    window.open(`https://api.whatsapp.com/send?phone=${emp.phone}&text=${message}`, '_blank');
+}
+
+function shareFullReportOnWhatsApp() {
+    if (currentCompiledReport.length === 0) return alert("પહેલા Payroll કમ્પાઈલ કરો.");
+    
+    const month = document.getElementById('reportMonth').value;
+    
+    let tableHeader = `*📊 PAYROLL LEDGER REPORT - ${month}*\n` +
+                      `\`\`\`\n` +
+                      `-------------------------------------------\n` +
+                      `CODE | NAME       | P/A/H | ADV  | NET PAY \n` +
+                      `-------------------------------------------\n`;
+                      
+    let tableRows = "";
+    currentCompiledReport.forEach(item => {
+        let padCode = item.code.padEnd(4, ' ').substring(0, 4);
+        let padName = item.name.padEnd(10, ' ').substring(0, 10);
+        let attSummary = `${item.p}/${item.a}/${item.h}`.padEnd(5, ' ');
+        let padAdv = `₹${item.advance}`.padEnd(4, ' ');
+        let padNet = `₹${item.net}`.padEnd(7, ' ');
+        
+        tableRows += `${padCode} | ${padName} | ${attSummary} | ${padAdv} | ${padNet}\n`;
+    });
+    
+    let tableFooter = `-------------------------------------------\n\`\`\`\n_Generated via "BOOKSTALL" V6.0.0_`;
+    let finalMessage = encodeURIComponent(tableHeader + tableRows + tableFooter);
+    window.open(`https://api.whatsapp.com/send?text=${finalMessage}`, '_blank');
+}
+
+function printSingleSlip(empId, month) {
+    const emp = state.employees.find(e => e.id === empId); if(!emp) return;
+    const monthly = state.attendance.filter(a => a.empId === emp.id && a.date.startsWith(month));
+    const p = monthly.filter(a => a.status === 'Present').length, a = monthly.filter(a => a.status === 'Absent').length, h = monthly.filter(a => a.status === 'Half Day').length;
+    const payableDays = p + (h * 0.5);
+    let deduction = Math.round(((emp.salary || 0) / 30) * (30 - payableDays));
+    let net = Math.round(((emp.salary || 0) / 30) * payableDays) - (emp.advance || 0); if(net < 0) net = 0;
+
+    document.getElementById('slipStatementMonth').innerText = "Timeline: " + month;
+    document.getElementById('slipEmpCode').innerText = emp.code;
+    document.getElementById('slipEmpName').innerText = emp.name;
+    document.getElementById('slipEmpDept').innerText = emp.dept;
+    document.getElementById('slipDaysP').innerText = p;
+    document.getElementById('slipDaysH').innerText = h;
+    document.getElementById('slipDaysA').innerText = a;
+    document.getElementById('slipPayableDays').innerText = payableDays + " Days";
+    document.getElementById('slipBaseSalary').innerText = "₹" + emp.salary.toLocaleString('en-IN');
+    document.getElementById('slipDeductions').innerText = "-₹" + deduction.toLocaleString('en-IN');
+    document.getElementById('slipAdvanceDeduct').innerText = "-₹" + (emp.advance || 0).toLocaleString('en-IN');
+    document.getElementById('slipNetPayout').innerText = "₹" + net.toLocaleString('en-IN');
+    html2pdf().set({ margin:0.5, filename:`Slip_${emp.code}.pdf`, html2canvas:{scale:2.5} }).from(document.getElementById('slipTemplateContainer')).save();
+}
+
+/* NEW: DOWNLOAD MONTHLY FULL LEDGER REPORT IN PDF FORMAT */
+function downloadFullReportPDF() {
+    if (currentCompiledReport.length === 0) return alert("પહેલા Payroll કમ્પાઈલ કરો.");
+    
+    const month = document.getElementById('reportMonth').value;
+    document.getElementById('pdfReportTimeline').innerText = "Timeline / Month: " + month;
+    
+    const pdfTbody = document.getElementById('pdfReportTableBody');
+    pdfTbody.innerHTML = "";
+    
+    currentCompiledReport.forEach(item => {
+        pdfTbody.innerHTML += `
+            <tr>
+                <td><strong>${item.code}</strong></td>
+                <td><b>${item.name}</b></td>
+                <td>${item.dept} (${item.role})</td>
+                <td>₹${item.salary.toLocaleString('en-IN')}</td>
+                <td style="color:#15803d; font-weight:bold;">${item.p}</td>
+                <td style="color:#b91c1c; font-weight:bold;">${item.a}</td>
+                <td style="color:#92400e;">${item.h}</td>
+                <td style="color:#ef4444;">₹${item.deduction.toLocaleString('en-IN')}</td>
+                <td style="color:#ef4444;">₹${item.advance.toLocaleString('en-IN')}</td>
+                <td style="color:#16a34a; font-weight:bold;">₹${item.net.toLocaleString('en-IN')}</td>
+            </tr>
+        `;
+    });
+    
+    const opt = {
+        margin: 0.3,
+        filename: `Full_Payroll_Report_${month}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+    };
+    
+    html2pdf().set(opt).from(document.getElementById('fullReportPdfContainer')).save();
+}
+
+function exportBackup() {
+    try {
+        const selectDate = document.getElementById('attDate').value || today();
+        const parts = selectDate.split('-');
+        const formattedDate = (parts.length === 3) ? `${parts[2]}-${parts[1]}-${parts[0]}` : selectDate;
+        const filename = `HAJRI_${formattedDate}.json`;
+        
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", filename);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    } catch (err) {
+        alert("Export failure: " + err.message);
+    }
+}
+
+function importBackup(event) {
+    const file = event.target.files[0]; 
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) { 
+        try {
+            const parsed = JSON.parse(e.target.result); 
+            if(parsed && (parsed.employees || parsed.attendance)) { 
+                state.employees = parsed.employees || []; 
+                state.attendance = parsed.attendance || []; 
+                if(parsed.settings) state.settings = parsed.settings;
+                
+                saveLocal(); 
+                alert("Vault Imported Successfully! System will refresh now."); 
+                window.location.reload(); 
+            } else {
+                alert("Invalid backup file structure.");
+            }
+        } catch (err) {
+            alert("Error parsing backup file: " + err.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+function runAutoPresent(force = false) {
+    const date = today();
+    if(force || (new Date().getHours() >= 10 && state.settings.lastRun !== date)) {
+        state.employees.forEach(emp => { if(!state.attendance.find(a => a.empId === emp.id && a.date === date)) state.attendance.push({ empId: emp.id, date, status: 'Present', note: 'Automated' }); });
+        state.settings.lastRun = date; saveLocal(); renderStats();
+    }
+}
+
+function renderStats() {
+    const total = state.employees.length;
+    const present = state.attendance.filter(a => a.date === today() && a.status === 'Present').length;
+    const absent = state.attendance.filter(a => a.date === today() && a.status === 'Absent').length;
+    const half = state.attendance.filter(a => a.date === today() && a.status === 'Half Day').length;
+
+    document.getElementById('statTotal').innerText = total;
+    document.getElementById('statPresent').innerText = present;
+    document.getElementById('statAbsent').innerText = absent;
+    document.getElementById('statHalf').innerText = half;
+
+    const pPct = total > 0 ? Math.round((present / total) * 100) : 0;
+    const aPct = total > 0 ? Math.round((absent / total) * 100) : 0;
+    const hPct = total > 0 ? Math.round((half / total) * 100) : 0;
+
+    document.getElementById('presentBar').style.width = pPct + "%";
+    document.getElementById('absentBar').style.width = aPct + "%";
+    document.getElementById('halfBar').style.width = hPct + "%";
+
+    document.getElementById('presentPctLabel').innerText = `${pPct}% Attendance Rate`;
+    document.getElementById('absentPctLabel').innerText = `${aPct}% Absence Rate`;
+    document.getElementById('halfPctLabel').innerText = `${hPct}% Half Day Rate`;
+}
+
+window.onload = () => { applyTheme(); document.getElementById('reportMonth').value = today().slice(0,7); runAutoPresent(); renderStats(); };
+document.getElementById('runAutoBtn').onclick = () => runAutoPresent(true);
+document.getElementById('attDate').onchange = renderAttendance;
+</script>
+</body>
+</html>
